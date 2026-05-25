@@ -1,10 +1,10 @@
 package com.albertroskiapps.troskinet.controller;
 
+import javafx.application.Platform;
 import javafx.fxml.FXML;
 import javafx.fxml.FXMLLoader;
 import javafx.scene.Parent;
-import javafx.scene.control.Button;
-import javafx.scene.layout.StackPane;
+import javafx.scene.layout.Pane;
 
 import java.io.IOException;
 import java.net.URL;
@@ -12,99 +12,90 @@ import java.net.URL;
 public class MainController {
 
     @FXML
-    private StackPane contentArea;
+    private Pane contentArea;
 
-    @FXML
-    private Button dashboardButton;
-
-    @FXML
-    private Button scannerButton;
-
-    @FXML
-    private Button devicesButton;
-
-    @FXML
-    private Button sshButton;
-
-    @FXML
-    private Button historyButton;
-
-    @FXML
-    private Button settingsButton;
+    private Object currentController;
 
     @FXML
     public void initialize() {
-        showDashboard();
-    }
-
-    @FXML
-    private void showDashboard() {
-        loadView("/view/dashboard-view.fxml");
-        setActiveButton(dashboardButton);
+        showScanner();
     }
 
     @FXML
     private void showScanner() {
-        loadView("/view/scanner-view.fxml");
-        setActiveButton(scannerButton);
-    }
-
-    @FXML
-    private void showDevices() {
-        loadView("/view/devices-view.fxml");
-        setActiveButton(devicesButton);
+        loadScannerView();
     }
 
     @FXML
     private void showSsh() {
-        loadView("/view/ssh-view.fxml");
-        setActiveButton(sshButton);
+        loadSshView(null);
     }
 
-    @FXML
-    private void showHistory() {
-        loadView("/view/history-view.fxml");
-        setActiveButton(historyButton);
+    public void openSshWithHost(String host) {
+        loadSshView(host);
     }
 
-    @FXML
-    private void showSettings() {
-        loadView("/view/settings-view.fxml");
-        setActiveButton(settingsButton);
+    public void shutdown() {
+        disposeCurrentController();
     }
 
-    private void loadView(String fxmlPath) {
+    private void loadScannerView() {
         try {
-            URL viewUrl = getClass().getResource(fxmlPath);
+            disposeCurrentController();
 
-            if (viewUrl == null) {
-                throw new IOException("No se ha encontrado la vista: " + fxmlPath);
+            FXMLLoader loader = createLoader("/view/scanner-view.fxml");
+            Parent view = loader.load();
+
+            ScannerController scannerController = loader.getController();
+
+            if (scannerController != null) {
+                scannerController.setMainController(this);
             }
 
-            Parent view = FXMLLoader.load(viewUrl);
+            currentController = scannerController;
             contentArea.getChildren().setAll(view);
 
         } catch (IOException e) {
-            e.printStackTrace();
+            throw new RuntimeException("Error cargando la vista Escáner LAN.", e);
         }
     }
 
-    private void setActiveButton(Button activeButton) {
-        Button[] buttons = {
-                dashboardButton,
-                scannerButton,
-                devicesButton,
-                sshButton,
-                historyButton,
-                settingsButton
-        };
+    private void loadSshView(String hostToPreload) {
+        try {
+            disposeCurrentController();
 
-        for (Button button : buttons) {
-            button.getStyleClass().remove("nav-button-active");
+            FXMLLoader loader = createLoader("/view/ssh-view.fxml");
+            Parent view = loader.load();
+
+            SshController sshController = loader.getController();
+
+            currentController = sshController;
+            contentArea.getChildren().setAll(view);
+
+            if (hostToPreload != null && !hostToPreload.isBlank() && sshController != null) {
+                Platform.runLater(() -> sshController.setHostFromScanner(hostToPreload));
+            }
+
+        } catch (IOException e) {
+            throw new RuntimeException("Error cargando la vista SSH.", e);
+        }
+    }
+
+    private void disposeCurrentController() {
+        if (currentController instanceof DisposableController disposableController) {
+            disposableController.dispose();
         }
 
-        if (!activeButton.getStyleClass().contains("nav-button-active")) {
-            activeButton.getStyleClass().add("nav-button-active");
+        currentController = null;
+    }
+
+    private FXMLLoader createLoader(String fxmlPath) {
+        URL resource = getClass().getResource(fxmlPath);
+
+        if (resource == null) {
+            throw new IllegalStateException("No se ha encontrado el FXML: " + fxmlPath);
         }
+
+        return new FXMLLoader(resource);
     }
 }

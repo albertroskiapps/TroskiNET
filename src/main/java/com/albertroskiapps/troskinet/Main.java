@@ -1,5 +1,6 @@
 package com.albertroskiapps.troskinet;
 
+import com.albertroskiapps.troskinet.controller.MainController;
 import javafx.application.Application;
 import javafx.fxml.FXMLLoader;
 import javafx.scene.Scene;
@@ -21,7 +22,9 @@ public class Main extends Application {
         }
 
         FXMLLoader fxmlLoader = new FXMLLoader(fxmlUrl);
-        Scene scene = new Scene(fxmlLoader.load(), 1100, 700);
+        Scene scene = new Scene(fxmlLoader.load(), 1280, 720);
+
+        MainController mainController = fxmlLoader.getController();
 
         URL cssUrl = getClass().getResource("/styles/main.css");
 
@@ -33,6 +36,13 @@ public class Main extends Application {
         stage.setMinWidth(900);
         stage.setMinHeight(600);
         stage.setScene(scene);
+
+        stage.setOnCloseRequest(event -> {
+            if (mainController != null) {
+                mainController.shutdown();
+            }
+        });
+
         stage.show();
     }
 

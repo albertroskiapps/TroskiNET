@@ -2,7 +2,6 @@
 
 <?import javafx.geometry.Insets?>
 <?import javafx.scene.control.Button?>
-<?import javafx.scene.control.ComboBox?>
 <?import javafx.scene.control.Label?>
 <?import javafx.scene.control.ProgressBar?>
 <?import javafx.scene.control.TableColumn?>
@@ -11,40 +10,61 @@
 <?import javafx.scene.layout.HBox?>
 <?import javafx.scene.layout.VBox?>
 
-<VBox xmlns="http://javafx.com/javafx"
+<VBox spacing="18"
+      xmlns="http://javafx.com/javafx"
       xmlns:fx="http://javafx.com/fxml"
-      styleClass="content"
-      spacing="24">
+      fx:controller="com.albertroskiapps.troskinet.controller.ScannerController"
+      styleClass="content-page">
 
     <padding>
-        <Insets top="32" right="36" bottom="32" left="36"/>
+        <Insets top="28" right="32" bottom="28" left="32"/>
     </padding>
 
     <VBox spacing="6">
-        <Label text="Scanner LAN" styleClass="page-title"/>
-        <Label text="Escaneo de red local, detección de hosts y análisis inicial." styleClass="page-subtitle"/>
+        <Label text="Escáner LAN" styleClass="page-title"/>
+        <Label text="Detecta dispositivos activos, consulta información básica y prepara futuros escaneos reales de red."
+               styleClass="page-subtitle"/>
+        <Label fx:id="localNetworkInfoLabel"
+               text="Detectando red local..."
+               styleClass="status-label"/>
     </VBox>
 
-    <VBox styleClass="panel" spacing="16">
-        <Label text="Nuevo escaneo" styleClass="panel-title"/>
+    <HBox spacing="12" styleClass="scanner-toolbar">
+        <TextField fx:id="rangeField"
+                   promptText="Ejemplo: 192.168.1.0/24"
+                   HBox.hgrow="ALWAYS"/>
 
-        <HBox spacing="12">
-            <TextField promptText="Ejemplo: 192.168.1.0/24" styleClass="input-field" HBox.hgrow="ALWAYS"/>
-            <ComboBox promptText="Perfil rápido" styleClass="combo-field"/>
-            <Button text="Iniciar escaneo" styleClass="primary-button"/>
-            <Button text="Cancelar" styleClass="secondary-button"/>
-        </HBox>
+        <Button fx:id="startScanButton"
+                text="Iniciar escaneo"
+                onAction="#onStartScan"
+                styleClass="primary-button"/>
 
-        <ProgressBar progress="0.0" maxWidth="Infinity"/>
+        <Button fx:id="cancelScanButton"
+                text="Cancelar"
+                onAction="#onCancelScan"
+                styleClass="secondary-button"/>
+
+        <Button fx:id="clearButton"
+                text="Limpiar"
+                onAction="#onClearResults"
+                styleClass="secondary-button"/>
+    </HBox>
+
+    <VBox spacing="8">
+        <ProgressBar fx:id="scanProgressBar" prefWidth="Infinity"/>
+        <Label fx:id="scanStatusLabel" styleClass="status-label"/>
     </VBox>
 
-    <TableView styleClass="data-table" VBox.vgrow="ALWAYS">
+    <TableView fx:id="devicesTable" VBox.vgrow="ALWAYS" styleClass="devices-table">
         <columns>
-            <TableColumn text="IP" prefWidth="160"/>
-            <TableColumn text="Hostname" prefWidth="220"/>
-            <TableColumn text="Estado" prefWidth="120"/>
-            <TableColumn text="Latencia" prefWidth="120"/>
-            <TableColumn text="Puertos" prefWidth="220"/>
+            <TableColumn fx:id="ipColumn" text="IP" prefWidth="130"/>
+            <TableColumn fx:id="hostnameColumn" text="Hostname" prefWidth="180"/>
+            <TableColumn fx:id="macColumn" text="MAC" prefWidth="180"/>
+            <TableColumn fx:id="portsColumn" text="Puertos" prefWidth="200"/>
+            <TableColumn fx:id="statusColumn" text="Estado" prefWidth="150"/>
+            <TableColumn fx:id="latencyColumn" text="Latencia" prefWidth="100"/>
+            <TableColumn fx:id="vendorColumn" text="Fabricante" prefWidth="150"/>
+            <TableColumn fx:id="lastSeenColumn" text="Última detección" prefWidth="180"/>
         </columns>
     </TableView>
 
