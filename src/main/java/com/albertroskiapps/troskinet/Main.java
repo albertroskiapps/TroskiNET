@@ -8,6 +8,7 @@ import javafx.stage.Stage;
 
 import java.io.IOException;
 import java.net.URL;
+import javafx.scene.image.Image;
 
 public class Main extends Application {
 
@@ -33,6 +34,11 @@ public class Main extends Application {
         }
 
         stage.setTitle(APP_TITLE);
+        URL iconUrl = getClass().getResource("/icons/troskinet.png");
+
+        if (iconUrl != null) {
+            stage.getIcons().add(new Image(iconUrl.toExternalForm()));
+        }
         stage.setMinWidth(900);
         stage.setMinHeight(600);
         stage.setScene(scene);
